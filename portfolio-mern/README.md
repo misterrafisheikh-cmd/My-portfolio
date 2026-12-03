@@ -152,3 +152,6 @@ VITE_API_URL=https://your-api-domain.com
 - **Content cache**: the site paints instantly from the last copy saved in the visitor's browser, then refreshes in the background (`client/src/context/ContentContext.jsx`).
 - **Own page for a section**: `/admin/content` → Sections → tick "Show on its own page" (e.g. Research → `/research`). It leaves the homepage, gets its own nav link, and the page shows only that section.
 - Render free tier sleeps after ~15 min idle; point a free pinger (UptimeRobot) at `https://<your-api>.onrender.com/api/health` every 5 min to keep it awake.
+
+## Copywriting page (/work)
+Admin → Edit content → **Copywriting** tab. Add cards (image, title, What/Who/Why, live link, full write-up). Cards show on `/work`; clicking opens `/work/<id>` with the whole text and a "View live project" button. Code: `client/src/pages/WorkPage.jsx`, `WorkReader.jsx`.

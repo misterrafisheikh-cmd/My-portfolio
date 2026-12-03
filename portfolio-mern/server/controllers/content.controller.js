@@ -36,7 +36,8 @@ export async function updateContent(req, res, next) {
   try {
     const doc = await getOrCreateContent();
     const oldAvatar = doc.about?.avatarUrl;
-    const allowed = ["hero", "about", "skills", "projects", "timeline", "links", "theme", "extraSections"];
+    const allowed = ["hero", "about", "skills", "projects", "timeline", "links", "theme", "extraSections", "work"];
+    const oldWorkImages = (doc.work?.items || []).map((i) => i.image).filter(Boolean);
     for (const key of allowed) {
       if (req.body[key] !== undefined) doc[key] = req.body[key];
     }
@@ -44,7 +45,14 @@ export async function updateContent(req, res, next) {
     if (doc.about?.avatarUrl?.startsWith("data:")) {
       doc.about.avatarUrl = await storeDataUrl(doc.about.avatarUrl);
     }
+    // Same for copywriting card images.
+    for (const it of doc.work?.items || []) {
+      if (it.image?.startsWith("data:")) it.image = await storeDataUrl(it.image);
+    }
     await doc.save();
+    // Delete images of removed/replaced copywriting cards.
+    const keep = new Set((doc.work?.items || []).map((i) => i.image));
+    for (const u of oldWorkImages) if (!keep.has(u)) await deleteMediaByUrl(u);
     // Delete the replaced photo so the database doesn't fill with orphans.
     if (oldAvatar && oldAvatar !== doc.about.avatarUrl) await deleteMediaByUrl(oldAvatar);
     res.json(doc);

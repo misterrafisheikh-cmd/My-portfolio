@@ -33,7 +33,7 @@ export default function Navbar() {
   const onHome = pathname === "/";
   const { theme, toggle } = useTheme();           // dark/light mode + the function to flip it
   const { scrolled } = useScrollProgress();        // true once the page has scrolled a bit (shrinks the bar)
-  const { extraSections } = useContent();          // any sections the admin added from the dashboard
+  const { extraSections, work } = useContent();          // any sections the admin added from the dashboard
   const [open, setOpen] = useState(false);         // is the mobile dropdown menu open?
   const [active, setActive] = useState("home");    // which section id is currently in view
 
@@ -52,9 +52,11 @@ export default function Navbar() {
         ? { to: `/${sectionSlug(s)}`, label: s.title || "Section" }
         : { href: `#section-${s.id}`, label: s.title || "Section" }
     );
-    links.splice(contactIndex === -1 ? links.length : contactIndex, 0, ...extraLinks);
+    // The Copywriting page link (label editable in admin -> Copywriting).
+    const workLink = { to: "/work", label: work?.navLabel || "Copywriting" };
+    links.splice(contactIndex === -1 ? links.length : contactIndex, 0, ...extraLinks, workLink);
     return links;
-  }, [extraSections]);
+  }, [extraSections, work]);
 
   // Scroll-spy: every scroll event, check which section's top has
   // passed a point near the top of the screen, and mark that link
@@ -121,7 +123,7 @@ export default function Navbar() {
             {navLinks.map((l) => {
               const key = l.to || l.href;
               // active = this page's own link, or (on home) the section in view
-              const isActive = l.to ? pathname === l.to : onHome && active === l.href.slice(1);
+              const isActive = l.to ? pathname === l.to || (l.to === "/work" && pathname.startsWith("/work/")) : onHome && active === l.href.slice(1);
               return (
               <NavAnchor
                 key={key}
@@ -188,7 +190,7 @@ export default function Navbar() {
         {/* The animated sea-wave edge at the bottom of the bar.
             data-wave-edge is how Rain.jsx finds this element's position,
             so its raindrops start falling from exactly here. */}
-        {/* <div data-wave-edge className="pointer-events-none absolute left-0 right-0 top-full h-14 animate-swell overflow-hidden">
+        <div data-wave-edge className="pointer-events-none absolute left-0 right-0 top-full h-14 animate-swell overflow-hidden">
           <svg viewBox="0 0 1440 56" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
             <path
               className="animate-driftA"
@@ -213,13 +215,7 @@ export default function Navbar() {
               d="M0,46 C101,55 179,55 280,46 C381,37 459,37 560,46 C661,55 739,55 840,46 C941,37 1019,37 1120,46 C1221,55 1299,55 1400,46 C1501,37 1579,37 1680,46 C1781,55 1859,55 1960,46 C2061,37 2139,37 2240,46 C2341,55 2419,55 2520,46 C2621,37 2699,37 2800,46"
             />
           </svg>
-        </div> */}
-
-        
-        
-
-
-
+        </div>
       </div>
     </header>
   );

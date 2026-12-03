@@ -15,7 +15,7 @@ import { slugify } from "../lib/slug.js";
 import { uploadImage, resolveMedia } from "../lib/media.js";
 import { Field, Input, TextArea, Card, AddButton, TabBtn } from "../components/admin/fields.jsx";
 
-const TABS = ["Hero", "About", "Skills", "Projects", "Timeline", "Links", "Theme", "Sections"];
+const TABS = ["Hero", "About", "Skills", "Projects", "Timeline", "Links", "Theme", "Copywriting", "Sections"];
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 export default function AdminContent() {
@@ -399,6 +399,84 @@ export default function AdminContent() {
                 </div>
               </Field>
             ))}
+          </div>
+        )}
+
+        {tab === "Copywriting" && (
+          <div className="grid gap-5">
+            <p className="text-[0.85rem]" style={{ color: "var(--muted)" }}>
+              Your copywriting page (<b>/work</b>). Each item shows as a card: image, title, What/Who/Why.
+              Clicking a card opens the full write-up you type below. The <b>link</b> is your live project
+              ("View live project" button). Leave the write-up empty and the card jumps straight to the link.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Nav bar label">
+                <Input value={form.work?.navLabel || ""} onChange={(e) => setForm({ ...form, work: { ...form.work, navLabel: e.target.value } })} />
+              </Field>
+              <Field label="Page heading">
+                <Input value={form.work?.heading || ""} onChange={(e) => setForm({ ...form, work: { ...form.work, heading: e.target.value } })} />
+              </Field>
+            </div>
+            <Field label="Short intro under the heading (optional)">
+              <TextArea value={form.work?.blurb || ""} onChange={(e) => setForm({ ...form, work: { ...form.work, blurb: e.target.value } })} style={{ minHeight: "60px" }} />
+            </Field>
+
+            {(form.work?.items || []).map((it, wi) => {
+              const setItem = (patch) => {
+                const items = [...form.work.items];
+                items[wi] = { ...it, ...patch };
+                setForm({ ...form, work: { ...form.work, items } });
+              };
+              return (
+                <Card key={it.id} onRemove={() => setForm({ ...form, work: { ...form.work, items: form.work.items.filter((_, x) => x !== wi) } })}>
+                  <Input placeholder="Title (client / project name)" value={it.title} onChange={(e) => setItem({ title: e.target.value })} />
+                  <div className="flex items-center gap-4">
+                    {it.image && <img src={resolveMedia(it.image)} alt="" className="h-14 w-20 rounded-[8px] object-cover object-top" style={{ border: "1px solid var(--line)" }} />}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploading}
+                      className="text-[0.85rem]"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setUploading(true);
+                        try {
+                          const url = await uploadImage(token, file);
+                          setItem({ image: url });
+                          setStatus("Image uploaded — click Save changes");
+                        } catch (err) {
+                          if (err.message === "SESSION_EXPIRED") { logout(); navigate("/admin/login"); return; }
+                          setStatus(err.message);
+                        } finally {
+                          setUploading(false);
+                        }
+                      }}
+                    />
+                    {uploading && <span className="text-[0.8rem]" style={{ color: "var(--muted)" }}>Uploading…</span>}
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    <Input placeholder="What? (e.g. Web copy)" value={it.what || ""} onChange={(e) => setItem({ what: e.target.value })} />
+                    <Input placeholder="Who? (e.g. A law firm)" value={it.who || ""} onChange={(e) => setItem({ who: e.target.value })} />
+                    <Input placeholder="Why? (e.g. To attract clients)" value={it.why || ""} onChange={(e) => setItem({ why: e.target.value })} />
+                  </div>
+                  <Input placeholder="Live project link (https://...) — optional" value={it.link || ""} onChange={(e) => setItem({ link: e.target.value })} />
+                  <TextArea
+                    placeholder="Full write-up — your copy / case study. Shown on the card's own page, as long as you like."
+                    value={it.body || ""}
+                    onChange={(e) => setItem({ body: e.target.value })}
+                    style={{ minHeight: "180px" }}
+                  />
+                </Card>
+              );
+            })}
+            <AddButton
+              onClick={() =>
+                setForm({ ...form, work: { ...form.work, items: [...(form.work?.items || []), { id: uid(), title: "", image: "", what: "", who: "", why: "", link: "", body: "" }] } })
+              }
+            >
+              Add copywriting card
+            </AddButton>
           </div>
         )}
 

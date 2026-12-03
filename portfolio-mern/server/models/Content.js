@@ -137,6 +137,29 @@ const contentSchema = new mongoose.Schema(
       signal: { type: String, default: "#3ddc84" },
       phase: { type: String, default: "#ff9a3c" },
     },
+    // The "Copywriting" page (/work): a card grid of writing samples.
+    // Each item can have an outbound `link` (the live project) and/or a
+    // full write-up `body` (opens on its own reading page, /work/<id>).
+    work: {
+      navLabel: { type: String, default: "Copywriting" },
+      heading: { type: String, default: "Latest and most-loved" },
+      blurb: { type: String, default: "" },
+      items: {
+        type: [
+          {
+            id: String,
+            title: String,   // client / project name
+            image: String,   // thumbnail (uploaded -> /api/media/<id>, or a URL)
+            what: String,    // "What?" e.g. Web copy
+            who: String,     // "Who?" e.g. A law firm
+            why: String,     // "Why?" e.g. To explain their services
+            link: String,    // live project URL (optional)
+            body: String,    // the full write-up shown on the reading page
+          },
+        ],
+        default: [],
+      },
+    },
     // rendered on the homepage, in order, between Projects and Contact.
     // `layout` picks how it's drawn: "text" (a paragraph + bullet list,
     // like About), "cards" (a grid of items, optionally linking out),

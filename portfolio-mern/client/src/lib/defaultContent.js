@@ -78,5 +78,6 @@ export const defaultContent = {
       { label: "+880 1700 000000", type: "Phone", copy: "+880 1700 000000" },
     ],
   },
+  work: { navLabel: "Copywriting", heading: "Latest and most-loved", blurb: "", items: [] },
   extraSections: [],
 };

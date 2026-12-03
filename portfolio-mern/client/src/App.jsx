@@ -2,6 +2,7 @@
 // App — the top of the whole React app: which URL shows which page.
 //  /                      -> Home (one-page portfolio)
 //  /read/:section/:item   -> full article reader
+//  /work, /work/:id       -> Copywriting page (card grid) and a full write-up
 //  /admin, /admin/...     -> password-protected dashboard
 //  /<slug>                -> a section ticked "Show on its own page"
 //                            (e.g. /research) — MUST stay the last route.
@@ -18,6 +19,8 @@ import Toast from "./components/Toast.jsx";
 import Home from "./pages/Home.jsx"; // not lazy: it's what most visitors see first
 
 const ArticleReader = lazy(() => import("./pages/ArticleReader.jsx"));
+const WorkPage = lazy(() => import("./pages/WorkPage.jsx"));
+const WorkReader = lazy(() => import("./pages/WorkReader.jsx"));
 const SectionPage = lazy(() => import("./pages/SectionPage.jsx"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin.jsx"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard.jsx"));
@@ -47,6 +50,8 @@ export default function App() {
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/read/:sectionId/:itemId" element={<ArticleReader />} />
+              <Route path="/work" element={<WorkPage />} />
+              <Route path="/work/:id" element={<WorkReader />} />
             </Route>
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<RequireAdminAuth><AdminDashboard /></RequireAdminAuth>} />
