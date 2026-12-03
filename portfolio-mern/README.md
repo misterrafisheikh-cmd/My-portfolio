@@ -155,3 +155,9 @@ VITE_API_URL=https://your-api-domain.com
 
 ## Copywriting page (/work)
 Admin → Edit content → **Copywriting** tab. Add cards (image, title, What/Who/Why, live link, full write-up). Cards show on `/work`; clicking opens `/work/<id>` with the whole text and a "View live project" button. Code: `client/src/pages/WorkPage.jsx`, `WorkReader.jsx`.
+
+## Bangla + English
+Fonts: Hind Siliguri (loaded only when Bangla appears). `client/src/lib/bangla.js` tags Bangla text with lang="bn"; `index.css` (`:lang(bn)`) removes italic/negative spacing that breaks Bangla letters. Write Bangla or English (or mixed) in any admin box.
+
+## Project cards
+Admin → Projects: upload a card image, or leave it empty and add a live link — the card then shows an automatic website preview (thum.io). Description shows under the picture.

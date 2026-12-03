@@ -11,7 +11,7 @@ import { useContent } from "../context/ContentContext.jsx";
 import { resolveMedia } from "../lib/media.js";
 import PageShell from "../components/PageShell.jsx";
 
-const SERIF = { fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic" };
+const SERIF = { fontFamily: "Georgia, 'Times New Roman', 'Hind Siliguri', serif", fontStyle: "italic" };
 
 function ExternalIcon() {
   return (

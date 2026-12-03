@@ -5,7 +5,8 @@
 // link at the bottom that either opens the real project (new tab) or,
 // if no real link was given, jumps to the Contact section instead.
 // ============================================================
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { resolveMedia } from "../lib/media.js";
 import { useReveal } from "../hooks/useReveal.js";
 
 // A faint, slowly-moving wavy line drawn behind each card's text —
@@ -61,6 +62,35 @@ function ScopeTrace({ seed }) {
   return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full opacity-50" />;
 }
 
+// The picture at the top of a card. Uses the uploaded image if there
+// is one; otherwise, for a real link, shows an automatic live
+// screenshot of that website (free thum.io service). Clicking it opens
+// the project. If neither works, the area is simply not shown.
+function CardPicture({ project, hasRealLink }) {
+  const [failed, setFailed] = useState(false);
+  const src = project.image
+    ? resolveMedia(project.image)
+    : hasRealLink ? `https://image.thum.io/get/width/800/crop/500/${project.link}` : "";
+  if (!src || failed) return null;
+
+  const img = (
+    <img
+      src={src}
+      alt={project.title}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover/pic:scale-[1.03]"
+    />
+  );
+  const cls = "group/pic relative z-[1] -mx-6 -mt-6 mb-1 block overflow-hidden border-b";
+  return hasRealLink ? (
+    <a href={project.link} target="_blank" rel="noreferrer" className={cls} style={{ borderColor: "var(--line)" }} aria-label={`Open ${project.title}`}>{img}</a>
+  ) : (
+    <div className={cls} style={{ borderColor: "var(--line)" }}>{img}</div>
+  );
+}
+
 export default function ProjectCard({ project, index, hidden }) {
   const ref = useReveal();
 
@@ -79,6 +109,9 @@ export default function ProjectCard({ project, index, hidden }) {
       className={`rv panel relative flex flex-col gap-3.5 overflow-hidden p-6 transition-transform duration-300 hover:-translate-y-1.5 ${hidden ? "hidden" : ""}`}
     >
       <ScopeTrace seed={index} />
+
+      {/* picture on top (click = open the live project), description sits below it */}
+      <CardPicture project={project} hasRealLink={hasRealLink} />
 
       <div className="relative z-[1] flex items-center justify-between gap-3">
         <h3 className="m-0 text-[1.22rem] font-semibold tracking-[-.025em]">{project.title}</h3>

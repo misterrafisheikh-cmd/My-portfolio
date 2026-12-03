@@ -95,6 +95,7 @@ const contentSchema = new mongoose.Schema(
         {
           id: String, title: String, year: String, category: String,
           description: String, stack: [String], link: String,
+          image: String, // card picture (uploaded -> /api/media/<id>); empty = auto live preview of `link`
         },
       ],
       default: [

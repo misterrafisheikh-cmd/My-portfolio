@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 // Small shared bits so AdminContent.jsx isn't full of repeated Tailwind
 // strings. Purely presentational — no state of their own.
 export function Field({ label, children }) {
@@ -73,5 +74,33 @@ export function TabBtn({ active, children, ...props }) {
     >
       {children}
     </button>
+  );
+}
+
+// A comma-separated list box (stack tags, bullet points, roles...).
+// It keeps what you TYPE as-is (so commas, spaces and Bangla typing
+// aren't "tidied" mid-keystroke) and only hands the clean array to the
+// form. `as` lets you use TextArea instead of Input.
+export function CsvInput({ value, onChange, as: Tag = Input, ...props }) {
+  const [text, setText] = useState((value || []).join(", "));
+  const last = useRef(value || []);
+  // if the value changes from outside (e.g. demo content added), refresh the text
+  useEffect(() => {
+    if (JSON.stringify(value || []) !== JSON.stringify(last.current)) {
+      last.current = value || [];
+      setText((value || []).join(", "));
+    }
+  }, [value]);
+  return (
+    <Tag
+      {...props}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        const arr = e.target.value.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
+        last.current = arr;
+        onChange(arr);
+      }}
+    />
   );
 }

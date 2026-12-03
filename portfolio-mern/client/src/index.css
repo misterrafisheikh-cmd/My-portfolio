@@ -41,7 +41,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: "Space Grotesk", "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -58,6 +58,20 @@ body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .72;
   background: radial-gradient(130% 92% at 50% 40%, transparent 38%, var(--bg-deep) 100%);
 }
+/* ---------- BANGLA SUPPORT ----------
+   lib/bangla.js tags any element containing Bangla letters with
+   lang="bn". For those we: use a proper Bangla font, drop the tight
+   negative letter-spacing and italic (both break Bangla's joined
+   letters / matra line), and give a little more line height. */
+:lang(bn) {
+  font-family: "Hind Siliguri", "Noto Sans Bengali", "Space Grotesk", system-ui, sans-serif !important;
+  letter-spacing: normal !important;
+  font-style: normal !important;
+  line-height: 1.7;
+}
+/* typing boxes in the admin use the same fonts so Bangla looks right while you write */
+input, textarea, select, button { font-family: inherit; }
+
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
 
 .panel {

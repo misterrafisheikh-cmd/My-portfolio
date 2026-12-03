@@ -37,7 +37,7 @@ export async function updateContent(req, res, next) {
     const doc = await getOrCreateContent();
     const oldAvatar = doc.about?.avatarUrl;
     const allowed = ["hero", "about", "skills", "projects", "timeline", "links", "theme", "extraSections", "work"];
-    const oldWorkImages = (doc.work?.items || []).map((i) => i.image).filter(Boolean);
+    const oldWorkImages = [...(doc.work?.items || []), ...(doc.projects || [])].map((i) => i.image).filter(Boolean);
     for (const key of allowed) {
       if (req.body[key] !== undefined) doc[key] = req.body[key];
     }
@@ -49,9 +49,12 @@ export async function updateContent(req, res, next) {
     for (const it of doc.work?.items || []) {
       if (it.image?.startsWith("data:")) it.image = await storeDataUrl(it.image);
     }
+    for (const pr of doc.projects || []) {
+      if (pr.image?.startsWith("data:")) pr.image = await storeDataUrl(pr.image);
+    }
     await doc.save();
-    // Delete images of removed/replaced copywriting cards.
-    const keep = new Set((doc.work?.items || []).map((i) => i.image));
+    // Delete images of removed/replaced copywriting + project cards.
+    const keep = new Set([...(doc.work?.items || []), ...(doc.projects || [])].map((i) => i.image));
     for (const u of oldWorkImages) if (!keep.has(u)) await deleteMediaByUrl(u);
     // Delete the replaced photo so the database doesn't fill with orphans.
     if (oldAvatar && oldAvatar !== doc.about.avatarUrl) await deleteMediaByUrl(oldAvatar);

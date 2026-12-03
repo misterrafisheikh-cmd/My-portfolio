@@ -11,9 +11,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext.jsx";
 import { fetchContentAdmin, saveContent } from "../lib/contentApi.js";
+import { addDemo, removeDemo } from "../lib/demoContent.js";
 import { slugify } from "../lib/slug.js";
 import { uploadImage, resolveMedia } from "../lib/media.js";
-import { Field, Input, TextArea, Card, AddButton, TabBtn } from "../components/admin/fields.jsx";
+import ImagePicker from "../components/admin/ImagePicker.jsx";
+import { Field, Input, TextArea, Card, AddButton, TabBtn, CsvInput } from "../components/admin/fields.jsx";
 
 const TABS = ["Hero", "About", "Skills", "Projects", "Timeline", "Links", "Theme", "Copywriting", "Sections"];
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -51,8 +53,6 @@ export default function AdminContent() {
   if (loadError) return <Centered><p style={{ color: "var(--phase)" }}>{loadError}</p></Centered>;
   if (!form) return <Centered><p style={{ color: "var(--muted)" }}>Loading…</p></Centered>;
 
-  const csv = (arr) => (arr || []).join(", ");
-  const parseCsv = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
 
   return (
     <div className="min-h-screen" style={{ background: "var(--bg)", color: "var(--text)" }}>
@@ -63,6 +63,13 @@ export default function AdminContent() {
             <h1 className="m-0 text-xl font-bold">Edit site content</h1>
           </div>
           <div className="flex items-center gap-3">
+            {/* Test helpers: fill the form with sample projects/cards/pages, or clear them. Click Save changes to publish. */}
+            <button type="button" onClick={() => { setForm(addDemo(form)); setStatus("Demo content added — click Save changes, then open the site"); }} className="text-[0.82rem]" style={{ color: "var(--blue)" }}>
+              Add demo content
+            </button>
+            <button type="button" onClick={() => { setForm(removeDemo(form)); setStatus("Demo content removed — click Save changes"); }} className="text-[0.82rem]" style={{ color: "var(--phase)" }}>
+              Remove demo
+            </button>
             <a href="/admin" className="text-[0.85rem]" style={{ color: "var(--muted)" }}>Messages</a>
             <a href="/" className="text-[0.85rem]" style={{ color: "var(--muted)" }}>View site</a>
             <button
@@ -93,7 +100,7 @@ export default function AdminContent() {
               <Input value={form.hero.name} onChange={(e) => setForm({ ...form, hero: { ...form.hero, name: e.target.value } })} />
             </Field>
             <Field label="Rotating roles (comma-separated)">
-              <Input value={csv(form.hero.roles)} onChange={(e) => setForm({ ...form, hero: { ...form.hero, roles: parseCsv(e.target.value) } })} />
+              <CsvInput value={form.hero.roles} onChange={(roles) => setForm({ ...form, hero: { ...form.hero, roles } })} />
             </Field>
             <Field label="Intro paragraph">
               <TextArea value={form.hero.lede} onChange={(e) => setForm({ ...form, hero: { ...form.hero, lede: e.target.value } })} />
@@ -267,7 +274,7 @@ export default function AdminContent() {
             <AddButton onClick={() => setForm({ ...form, skills: { ...form.skills, groups: [...form.skills.groups, { title: "", subtitle: "", items: [] }] } })}>Add skill group</AddButton>
 
             <Field label="Scrolling tech marquee (comma-separated)">
-              <TextArea value={csv(form.skills.marquee)} onChange={(e) => setForm({ ...form, skills: { ...form.skills, marquee: parseCsv(e.target.value) } })} />
+              <CsvInput as={TextArea} value={form.skills.marquee} onChange={(marquee) => setForm({ ...form, skills: { ...form.skills, marquee } })} />
             </Field>
           </div>
         )}
@@ -302,17 +309,23 @@ export default function AdminContent() {
                     setForm({ ...form, projects });
                   }} />
                 </div>
-                <TextArea placeholder="Description" value={p.description} onChange={(e) => {
+                {/* Card picture: upload one, or leave empty and a live preview of the link is shown automatically */}
+                <ImagePicker
+                  value={p.image}
+                  onMessage={setStatus}
+                  onChange={(image) => { const projects = [...form.projects]; projects[i] = { ...p, image }; setForm({ ...form, projects }); }}
+                />
+                <TextArea placeholder="Description (shown under the picture)" value={p.description} onChange={(e) => {
                   const projects = [...form.projects]; projects[i] = { ...p, description: e.target.value };
                   setForm({ ...form, projects });
                 }} />
-                <Input placeholder="Stack (comma-separated)" value={csv(p.stack)} onChange={(e) => {
-                  const projects = [...form.projects]; projects[i] = { ...p, stack: parseCsv(e.target.value) };
+                <CsvInput placeholder="Stack (comma-separated)" value={p.stack} onChange={(stack) => {
+                  const projects = [...form.projects]; projects[i] = { ...p, stack };
                   setForm({ ...form, projects });
                 }} />
               </Card>
             ))}
-            <AddButton onClick={() => setForm({ ...form, projects: [...form.projects, { id: uid(), title: "", year: "", category: "web", description: "", stack: [], link: "#contact" }] })}>
+            <AddButton onClick={() => setForm({ ...form, projects: [...form.projects, { id: uid(), title: "", year: "", category: "web", description: "", stack: [], image: "", link: "#contact" }] })}>
               Add project
             </AddButton>
           </div>
@@ -547,10 +560,10 @@ export default function AdminContent() {
                   {s.layout === "text" && (
                     <>
                       <TextArea placeholder="Body text" value={s.body} onChange={(e) => setSection({ body: e.target.value })} />
-                      <Input
+                      <CsvInput
                         placeholder="Bullet points (comma-separated, optional)"
-                        value={csv(s.bullets)}
-                        onChange={(e) => setSection({ bullets: parseCsv(e.target.value) })}
+                        value={s.bullets}
+                        onChange={(bullets) => setSection({ bullets })}
                       />
                     </>
                   )}
